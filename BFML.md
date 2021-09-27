@@ -93,6 +93,8 @@ Given that the brackets always check the ***current cell***, code like this:
 ```
 Will make the pointer shift right until we reach a cell with the value of 0.
 
+***You can get caught in an infinite loop, in which case the program will not stop until you interrupt it***
+
 ### Comments
 Everything that isn't one of the 8 instructions will be ignored by the interpreter, so they can be considered comments. For example:
 ```
