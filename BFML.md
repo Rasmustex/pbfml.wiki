@@ -8,9 +8,9 @@ While HTML handles text markup using tags and CSS, BFML is quite different from 
 ## What is BrainFuck?
 BrainFuck is an ultra-simple esoteric programming language, that only accepts 8 commands, those being: `+-<>[],.`.
 
-These commands are used to manipulate and navigate an array of memory cells, that, depending on the implementation, may or may not be infinite.
+These commands are used to manipulate and navigate an array of memory cells, called a tape, that, depending on the implementation, may or may not be infinite.
 
-### Navigating the array
+### Navigating the tape
 
 In BrainFuck, you start off with an array of memory cells, initialized to zero, such as this:
 ```
@@ -31,7 +31,7 @@ And we can move it left with the `<` command:
 |0|0|0|0|0|0|0|0|0|0|0|0|
  ^
 ```
-In the implementation pbfml uses, if we try to move the pointer left while it is already at the leftmost cell in the array, it wraps around:
+In the implementation pbfml uses, if we try to move the pointer left while it is already at the leftmost cell on the tape, it wraps around:
 ```
 |0|0|0|0|0|0|0|0|0|0|0|0|
                        ^
@@ -112,14 +112,14 @@ As the first line is a BrainFuck program, it will not be visible when the docume
 
 ## The cells 
 
-Each character in the plain text part of the file is mapped to a cell in the array, such that the first character gets the first cell, the second character gets the second cell, and so on. In our above program, this can be shown as:
+Each character in the plain text part of the file is mapped to a cell in the tape, such that the first character gets the first cell, the second character gets the second cell, and so on. In our above program, this can be shown as:
 ```
 |0|0|0|0|0|0|0|0|0|0|0|0|0|
  H e l l o ,   w o r l d !
 ```
 Notice that even white space gets a cell. Each cell is 0, because we did not manipulate them in the BrainFuck program.
 
-Currently, in pbfml, the BrainFuck program gets a cell array ***twice the length of the plain text part of the file***
+Currently, in pbfml, the BrainFuck program gets a cell tape ***twice the length of the plain text part of the file***
 ### The anatomy of a cell
 Now, how does a cell determine how our text is marked up? It's actually pretty "simple." The 36 bits of the cell are laid out as such:
 ```
@@ -147,4 +147,51 @@ In regular BrainFuck, the `,` instruction reads user input and puts its ASCII va
 
 Instead, in BFML, `,` isn't used, and `.` is used as an EOF detector.
 
-`.` checks if the current cell corresponds to a plain text character in your file (Are we still inside the boundaries of the cells that mark up plain text). If we are still inside these boundaries, it sets the value of the current cell to 0. If we are not, it sets it to 1.
+`.` checks if the current pointer location is lower than or equal to the length of the plain text part (the first line with the program doesn't count). If it is, `0` will be written to the cell that the pointer points to. If the current pointer location is higher than the text length, it returns 1. This means, that if the pointer points to a cell that is mapped to a character, `.` writes a `0` to the current cell, while, if the pointer points to a cell that is beyond the end of the plain text, it returns 1.
+
+This basically means that 
+
+# Writing BFML
+Let's write a BFML document!
+
+In this part, we will go through a BFML document and what each instruction does for the plain text markup. 
+
+First, let's set a goal: Let's make a document where every single character is always blue, no matter how many characters there are. This means that we aren't going to manually set each text colour to blue, but rather make the document do that for us. 
+
+In order to make such a program, we want to go through every single cell that is mapped to a character in the text, and increase its value 255 times. This corresponds to setting the "blue" bits in the cell to `11111111`. To achieve this task, we need to know where the last cell on the tape that corresponds to a piece of plain text is. If we have the file:
+```
+program
+Hello, world!
+```
+That cell would be the 14th cell, as there are 13 characters in the plain text. 
+
+We can detect the end of the plain text part with the `.` instruction, as it returns 1 if we are outside the cells that correspond to a character. We can actually construct a loop that crawls to the end of the file:
+```
+-[+>.-]
+```
+What does this do? Well, first it subtracts one from the first cell. The first cell is `0`, so it should wrap around to the maximum value of the cell, `68719476735`. `[` only skips to its corresponding `]` if the value of the current cell is `0`. The value of the current cell is not 0, so we get to go to the next part, where we add 1 to the cell again, putting it back to `0`. We then shift one cell to the right on the tape with `>` and use the `.` operator. If we are still within the text cells, this will return `0`, so when we decrease the current cell value by `1`, we once again wrap it to `68719476735`. `]` sees that the cell value isn't `0`, and thus jumps back to the corresponding `[`. The cell value is then put back to `0` as the cycle is repeated.
+
+When we reach the first cell that is "out of bounds" for the text file, the `.` instruction in the loop will suddenly return `1`! Now, when we decrease it, we get the cell value of `0`, meaning that the loop is broken, as the `]` reads this value.
+
+Now we have successfully traveled across all of the cells that are mapped to a character and found the end of these cells on the tape. All we need now is to increase each cell value from `0` to `255`. Let's revisit our program:
+```
+-[+>.-]
+```
+The job of the `+` in this code is to increase the cell value back to `0` before we move on to the next cell. However, it doesn't really matter for our loop, which value we increase the cell by, as we're going to move on before the cell is "scanned" by our `]` again. 
+
+That means, we can increase any number of times, and the loop will still work. This leads to the solution:
+```
+-[+256>.-]
+```
+Instead of increasing the cell by one back to `0` from `68719476735`, we can just increase it by `256`, making the cell value 255 as we spend one `+` wrapping back around to 0. 
+
+Let's make a BFML document using this program:
+```
+-[+256>.-]
+Hello, world!
+``` 
+After converting to HTML, we get the following when viewing in a web browser:
+
+![Output of the blue hello world program](https://i.imgur.com/emGkuT6.png)
+
+This showcase has demonstrated a few of the nifty features of BFML and how to make writing in it entertaining and hopefully not too painful.
