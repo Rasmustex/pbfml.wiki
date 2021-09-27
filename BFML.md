@@ -121,7 +121,7 @@ Notice that even white space gets a cell. Each cell is 0, because we did not man
 
 Currently, in pbfml, the BrainFuck program gets a cell array ***twice the length of the plain text part of the file***
 ### The anatomy of a cell
-Now, how does a cell determine how our text is marked up? It's actually pretty "simple" The 36 bits of the cell are laid out as such:
+Now, how does a cell determine how our text is marked up? It's actually pretty "simple." The 36 bits of the cell are laid out as such:
 ```
 [0][0][0][00000000]0[00000000][00000000][00000000]
 ```
