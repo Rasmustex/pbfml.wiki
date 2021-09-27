@@ -102,14 +102,16 @@ This is a comment
 ```
 Is a valid BrainFuck program that does nothing.
 
-## How does BFML work?
+# How does BFML work?
 As mentioned, BFML implements BrainFuck with 36-bit cells. The values of these cells will determine how to mark up the text. The first line of a BFML file is a valid BrainFuck program. The rest of the file is read by pbfml as the text that is supposed to be marked up. Let's look at a simple "hello, world" program:
 ```
 This is a comment
 Hello, world!
 ```
 As the first line is a BrainFuck program, it will not be visible when the document is viewed. By default in BFML, all characters are not marked up, and are just black and the regular text size without any styling. Thus, the above program just shows as "Hello world!" in plain text when viewed.
-### The cells 
+
+## The cells 
+
 Each character in the plain text part of the file is mapped to a cell in the array, such that the first character gets the first cell, the second character gets the second cell, and so on. In our above program, this can be shown as:
 ```
 |0|0|0|0|0|0|0|0|0|0|0|0|0|
@@ -135,12 +137,12 @@ The [esolang page on BFML](https://esolangs.org/wiki/Brainfuck_Markup_Language) 
 - bits 21-28: The same, but for the Green value.
 - bits 29-36: The same, but for the Blue value.
 
-### Repetitions in BFML
+## Repetitions in BFML
 In brainfuck, if you want to increment 5 times, you have to type `+++++` in your program. As you in BFML will sometimes need to increment cells millions of times, you can instead write `+5`. The same goes for `<` and `>`, but not for `[` and `]`, as there is not much use in that.
 
 ***It is very important to use repetitions such as +5 instead of +++++ when dealing with millions of repetitions, as pbfml evaluates +5 much more efficiently***
 
-### The dot
+## The dot
 In regular BrainFuck, the `,` instruction reads user input and puts its ASCII value into the current cell, while `.` prints the current cell as an ASCII character. This is not the case in BFML, and the "BrainFuck" part of a BFML file does neither terminal input nor terminal output.
 
 Instead, in BFML, `,` isn't used, and `.` is used as an EOF detector.
