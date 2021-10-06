@@ -31,16 +31,8 @@ And we can move it left with the `<` command:
 |0|0|0|0|0|0|0|0|0|0|0|0|
  ^
 ```
-In the implementation pbfml uses, if we try to move the pointer left while it is already at the leftmost cell on the tape, it wraps around:
-```
-|0|0|0|0|0|0|0|0|0|0|0|0|
-                       ^
-```
-And if we use `>` at the rightmost cell, it also wraps around:
-```
-|0|0|0|0|0|0|0|0|0|0|0|0|
- ^
-```
+In the implementation pbfml uses, the tape is "infinite," meaning that you can go right or left as much as you want. There is no magical barrier, where the tape stops or wraps around.
+
 This covers how to move the pointer. 
 ### Manipulating the cells 
 We can use the `+` operator to increase the value of the cell at the pointer by 1:
