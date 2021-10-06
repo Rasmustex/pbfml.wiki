@@ -16,3 +16,6 @@ Generally, writing BFML for pbfml is straight-forward as long as you have read t
 As mentioned in [BFML](https://github.com/Rasmustex/pbfml/wiki/BFML), `++++++++` can also be written as `+8`, meaning that you write the operation and the amount of times you want it to run (`+n` will increment the cell `n` times). This goes for the `+-<>` operators.
 
 It is ***highly*** recommended that you make use of this repetition notation instead of manually writing the instruction `n` times. It looks a lot more clean, and more importantly, pbfml will be a lot more time efficient if you write your BFML document this way.
+
+### Other important things to note
+Pbfml implements an infinite tape.
