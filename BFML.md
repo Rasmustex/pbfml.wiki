@@ -111,7 +111,7 @@ Each character in the plain text part of the file is mapped to a cell in the tap
 ```
 Notice that even white space gets a cell. Each cell is 0, because we did not manipulate them in the BrainFuck program.
 
-Currently, in pbfml, the BrainFuck program gets a cell tape ***twice the length of the plain text part of the file***
+Currently, in pbfml, the BrainFuck program gets a cell tape that can expand to as large as C permits.
 ### The anatomy of a cell
 Now, how does a cell determine how our text is marked up? It's actually pretty "simple." The 36 bits of the cell are laid out as such:
 ```
